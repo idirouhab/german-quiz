@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Alemán - Top 100 Verbos y Sustantivos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .menu button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .menu button.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea20, #764ba220);
+            border-radius: 15px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .word-type {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .word {
+            font-size: 36px;
+            color: #333;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #f0f0f0;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            animation: shake 0.5s ease;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctAnswer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            display: none;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 30px;
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .final-score {
+            font-size: 48px;
+            color: #667eea;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .streak {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #f5576c;
+            font-weight: bold;
+        }
+
+        .streak.hidden {
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇩🇪 Quiz de Alemán</h1>
+        
+        <div class="menu">
+            <button onclick="setMode('all')" id="allBtn" class="active">Todos</button>
+            <button onclick="setMode('verbs')" id="verbsBtn">Solo Verbos</button>
+            <button onclick="setMode('nouns')" id="nounsBtn">Solo Sustantivos</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="correct">0</div>
+                <div class="stat-label">Correctas</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total">0</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="percentage">0%</div>
+                <div class="stat-label">Precisión</div>
+            </div>
+        </div>
+
+        <div class="streak hidden" id="streak">🔥 Racha: 0</div>
+
+        <div id="gameArea">
+            <div class="question-container">
+                <div class="word-type" id="wordType">VERBO</div>
+                <div class="word" id="word">Cargando...</div>
+            </div>
+
+            <div class="options" id="options"></div>
+            
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Siguiente →</button>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>🎉 ¡Juego Completado!</h2>
+            <div class="final-score" id="finalScore">0/0</div>
+            <p style="font-size: 20px; color: #666; margin-bottom: 20px;">¡Excelente trabajo!</p>
+            <button class="restart-btn" onclick="restartGame()">Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        // Base de datos de palabras
+        const verbs = [
+            {word: "sein", meaning: "ser/estar", options: ["ser/estar", "hacer", "ir", "tener"]},
+            {word: "haben", meaning: "tener", options: ["tener", "hacer", "ser", "poder"]},
+            {word: "werden", meaning: "llegar a ser", options: ["llegar a ser", "hacer", "ir", "venir"]},
+            {word: "können", meaning: "poder", options: ["poder", "deber", "querer", "saber"]},
+            {word: "müssen", meaning: "deber/tener que", options: ["deber/tener que", "poder", "querer", "hacer"]},
+            {word: "sagen", meaning: "decir", options: ["decir", "hablar", "escuchar", "pensar"]},
+            {word: "machen", meaning: "hacer", options: ["hacer", "tomar", "dar", "ir"]},
+            {word: "geben", meaning: "dar", options: ["dar", "tomar", "recibir", "hacer"]},
+            {word: "kommen", meaning: "venir", options: ["venir", "ir", "llegar", "salir"]},
+            {word: "sollen", meaning: "deber", options: ["deber", "poder", "querer", "necesitar"]},
+            {word: "wollen", meaning: "querer", options: ["querer", "poder", "deber", "necesitar"]},
+            {word: "gehen", meaning: "ir", options: ["ir", "venir", "caminar", "correr"]},
+            {word: "wissen", meaning: "saber", options: ["saber", "conocer", "pensar", "creer"]},
+            {word: "sehen", meaning: "ver", options: ["ver", "mirar", "observar", "buscar"]},
+            {word: "lassen", meaning: "dejar/permitir", options: ["dejar/permitir", "hacer", "tomar", "dar"]},
+            {word: "stehen", meaning: "estar de pie", options: ["estar de pie", "sentarse", "acostarse", "caminar"]},
+            {word: "finden", meaning: "encontrar", options: ["encontrar", "buscar", "perder", "ver"]},
+            {word: "bleiben", meaning: "quedarse", options: ["quedarse", "irse", "venir", "salir"]},
+            {word: "liegen", meaning: "estar acostado", options: ["estar acostado", "estar de pie", "sentarse", "dormir"]},
+            {word: "heißen", meaning: "llamarse", options: ["llamarse", "decir", "gritar", "hablar"]},
+            {word: "denken", meaning: "pensar", options: ["pensar", "saber", "creer", "sentir"]},
+            {word: "nehmen", meaning: "tomar", options: ["tomar", "dar", "dejar", "traer"]},
+            {word: "tun", meaning: "hacer", options: ["hacer", "ser", "tener", "dar"]},
+            {word: "dürfen", meaning: "poder/tener permiso", options: ["poder/tener permiso", "deber", "querer", "necesitar"]},
+            {word: "glauben", meaning: "creer", options: ["creer", "pensar", "saber", "dudar"]},
+            {word: "halten", meaning: "sostener/parar", options: ["sostener/parar", "correr", "caminar", "saltar"]},
+            {word: "nennen", meaning: "nombrar", options: ["nombrar", "llamar", "decir", "escribir"]},
+            {word: "mögen", meaning: "gustar", options: ["gustar", "odiar", "querer", "necesitar"]},
+            {word: "zeigen", meaning: "mostrar", options: ["mostrar", "esconder", "buscar", "encontrar"]},
+            {word: "führen", meaning: "dirigir/guiar", options: ["dirigir/guiar", "seguir", "correr", "caminar"]},
+            {word: "sprechen", meaning: "hablar", options: ["hablar", "escuchar", "gritar", "callar"]},
+            {word: "bringen", meaning: "traer/llevar", options: ["traer/llevar", "tomar", "dejar", "ir"]},
+            {word: "leben", meaning: "vivir", options: ["vivir", "morir", "dormir", "trabajar"]},
+            {word: "fahren", meaning: "conducir/ir", options: ["conducir/ir", "caminar", "correr", "volar"]},
+            {word: "meinen", meaning: "opinar", options: ["opinar", "saber", "dudar", "preguntar"]},
+            {word: "fragen", meaning: "preguntar", options: ["preguntar", "responder", "hablar", "decir"]},
+            {word: "kennen", meaning: "conocer", options: ["conocer", "saber", "pensar", "creer"]},
+            {word: "gelten", meaning: "valer/ser válido", options: ["valer/ser válido", "costar", "pagar", "comprar"]},
+            {word: "stellen", meaning: "poner", options: ["poner", "tomar", "quitar", "mover"]},
+            {word: "spielen", meaning: "jugar", options: ["jugar", "trabajar", "estudiar", "dormir"]},
+            {word: "arbeiten", meaning: "trabajar", options: ["trabajar", "jugar", "descansar", "dormir"]},
+            {word: "brauchen", meaning: "necesitar", options: ["necesitar", "querer", "tener", "dar"]},
+            {word: "folgen", meaning: "seguir", options: ["seguir", "dirigir", "correr", "parar"]},
+            {word: "lernen", meaning: "aprender", options: ["aprender", "enseñar", "olvidar", "recordar"]},
+            {word: "bestehen", meaning: "existir/aprobar", options: ["existir/aprobar", "fallar", "intentar", "terminar"]},
+            {word: "verstehen", meaning: "entender", options: ["entender", "confundir", "olvidar", "recordar"]},
+            {word: "setzen", meaning: "sentar/poner", options: ["sentar/poner", "levantar", "quitar", "mover"]},
+            {word: "bekommen", meaning: "recibir", options: ["recibir", "dar", "enviar", "perder"]},
+            {word: "beginnen", meaning: "comenzar", options: ["comenzar", "terminar", "continuar", "parar"]},
+            {word: "erzählen", meaning: "contar/narrar", options: ["contar/narrar", "escuchar", "leer", "escribir"]},
+            {word: "versuchen", meaning: "intentar", options: ["intentar", "lograr", "fallar", "abandonar"]},
+            {word: "schreiben", meaning: "escribir", options: ["escribir", "leer", "borrar", "dibujar"]},
+            {word: "laufen", meaning: "correr", options: ["correr", "caminar", "saltar", "parar"]},
+            {word: "erklären", meaning: "explicar", options: ["explicar", "confundir", "preguntar", "ocultar"]},
+            {word: "entsprechen", meaning: "corresponder", options: ["corresponder", "diferir", "cambiar", "mantener"]},
+            {word: "sitzen", meaning: "estar sentado", options: ["estar sentado", "estar de pie", "acostarse", "correr"]},
+            {word: "ziehen", meaning: "tirar/mudarse", options: ["tirar/mudarse", "empujar", "quedarse", "llegar"]},
+            {word: "scheinen", meaning: "parecer/brillar", options: ["parecer/brillar", "oscurecer", "apagar", "esconder"]},
+            {word: "fallen", meaning: "caer", options: ["caer", "subir", "saltar", "volar"]},
+            {word: "gehören", meaning: "pertenecer", options: ["pertenecer", "tomar", "dar", "perder"]},
+            {word: "entstehen", meaning: "surgir/originarse", options: ["surgir/originarse", "desaparecer", "terminar", "destruir"]},
+            {word: "erhalten", meaning: "recibir/mantener", options: ["recibir/mantener", "perder", "dar", "enviar"]},
+            {word: "treffen", meaning: "encontrarse/acertar", options: ["encontrarse/acertar", "perder", "fallar", "evitar"]},
+            {word: "suchen", meaning: "buscar", options: ["buscar", "encontrar", "perder", "esconder"]},
+            {word: "legen", meaning: "poner/colocar", options: ["poner/colocar", "quitar", "tomar", "mover"]},
+            {word: "vorstellen", meaning: "presentar/imaginar", options: ["presentar/imaginar", "olvidar", "recordar", "conocer"]},
+            {word: "handeln", meaning: "actuar/tratar", options: ["actuar/tratar", "esperar", "pensar", "dudar"]},
+            {word: "erreichen", meaning: "alcanzar", options: ["alcanzar", "perder", "fallar", "abandonar"]},
+            {word: "tragen", meaning: "llevar/cargar", options: ["llevar/cargar", "dejar", "tirar", "empujar"]},
+            {word: "schaffen", meaning: "crear/lograr", options: ["crear/lograr", "destruir", "fallar", "perder"]},
+            {word: "lesen", meaning: "leer", options: ["leer", "escribir", "hablar", "escuchar"]},
+            {word: "verlieren", meaning: "perder", options: ["perder", "ganar", "encontrar", "tener"]},
+            {word: "darstellen", meaning: "representar", options: ["representar", "ocultar", "negar", "olvidar"]},
+            {word: "erkennen", meaning: "reconocer", options: ["reconocer", "olvidar", "ignorar", "confundir"]},
+            {word: "entwickeln", meaning: "desarrollar", options: ["desarrollar", "destruir", "mantener", "detener"]},
+            {word: "reden", meaning: "hablar", options: ["hablar", "callar", "escuchar", "gritar"]},
+            {word: "aussehen", meaning: "parecer/verse", options: ["parecer/verse", "ser", "sentir", "oír"]},
+            {word: "erscheinen", meaning: "aparecer", options: ["aparecer", "desaparecer", "esconder", "ocultar"]},
+            {word: "bilden", meaning: "formar", options: ["formar", "destruir", "separar", "romper"]},
+            {word: "anfangen", meaning: "empezar", options: ["empezar", "terminar", "continuar", "pausar"]},
+            {word: "erwarten", meaning: "esperar", options: ["esperar", "sorprender", "olvidar", "recordar"]},
+            {word: "wohnen", meaning: "vivir/habitar", options: ["vivir/habitar", "visitar", "salir", "viajar"]},
+            {word: "betreffen", meaning: "concernir", options: ["concernir", "ignorar", "evitar", "olvidar"]},
+            {word: "warten", meaning: "esperar", options: ["esperar", "correr", "apurarse", "llegar"]},
+            {word: "vergehen", meaning: "pasar (tiempo)", options: ["pasar (tiempo)", "detener", "volver", "repetir"]},
+            {word: "helfen", meaning: "ayudar", options: ["ayudar", "dañar", "ignorar", "molestar"]},
+            {word: "gewinnen", meaning: "ganar", options: ["ganar", "perder", "empatar", "abandonar"]},
+            {word: "schließen", meaning: "cerrar", options: ["cerrar", "abrir", "romper", "construir"]},
+            {word: "fühlen", meaning: "sentir", options: ["sentir", "pensar", "ignorar", "olvidar"]},
+            {word: "bieten", meaning: "ofrecer", options: ["ofrecer", "rechazar", "tomar", "pedir"]},
+            {word: "interessieren", meaning: "interesar", options: ["interesar", "aburrir", "molestar", "cansar"]},
+            {word: "erinnern", meaning: "recordar", options: ["recordar", "olvidar", "confundir", "inventar"]},
+            {word: "ergeben", meaning: "resultar/rendirse", options: ["resultar/rendirse", "resistir", "luchar", "ganar"]},
+            {word: "anbieten", meaning: "ofrecer", options: ["ofrecer", "rechazar", "quitar", "esconder"]},
+            {word: "studieren", meaning: "estudiar", options: ["estudiar", "trabajar", "jugar", "dormir"]},
+            {word: "verbinden", meaning: "conectar", options: ["conectar", "separar", "romper", "dividir"]},
+            {word: "ansehen", meaning: "mirar/considerar", options: ["mirar/considerar", "ignorar", "evitar", "esconder"]},
+            {word: "fehlen", meaning: "faltar", options: ["faltar", "sobrar", "tener", "encontrar"]},
+            {word: "bedeuten", meaning: "significar", options: ["significar", "confundir", "ocultar", "negar"]},
+            {word: "vergleichen", meaning: "comparar", options: ["comparar", "igualar", "separar", "mezclar"]}
+        ];
+
+        const nouns = [
+            {word: "das Jahr", meaning: "el año", options: ["el año", "el mes", "el día", "la semana"]},
+            {word: "das Mal", meaning: "la vez", options: ["la vez", "el tiempo", "el momento", "la hora"]},
+            {word: "das Beispiel", meaning: "el ejemplo", options: ["el ejemplo", "el problema", "la solución", "la pregunta"]},
+            {word: "die Zeit", meaning: "el tiempo", options: ["el tiempo", "el espacio", "el lugar", "el momento"]},
+            {word: "die Frau", meaning: "la mujer", options: ["la mujer", "el hombre", "el niño", "la niña"]},
+            {word: "der Mensch", meaning: "el ser humano", options: ["el ser humano", "el animal", "la planta", "el objeto"]},
+            {word: "das Kind", meaning: "el niño", options: ["el niño", "el adulto", "el joven", "el anciano"]},
+            {word: "der Tag", meaning: "el día", options: ["el día", "la noche", "la tarde", "la mañana"]},
+            {word: "der Mann", meaning: "el hombre", options: ["el hombre", "la mujer", "el niño", "la persona"]},
+            {word: "das Land", meaning: "el país", options: ["el país", "la ciudad", "el pueblo", "la región"]},
+            {word: "die Frage", meaning: "la pregunta", options: ["la pregunta", "la respuesta", "la duda", "el problema"]},
+            {word: "das Haus", meaning: "la casa", options: ["la casa", "el edificio", "la calle", "el jardín"]},
+            {word: "der Fall", meaning: "el caso", options: ["el caso", "el problema", "la situación", "el ejemplo"]},
+            {word: "die Leute", meaning: "la gente", options: ["la gente", "la persona", "el grupo", "la familia"]},
+            {word: "die Arbeit", meaning: "el trabajo", options: ["el trabajo", "el descanso", "el juego", "el estudio"]},
+            {word: "das Prozent", meaning: "el porcentaje", options: ["el porcentaje", "el número", "la cantidad", "la medida"]},
+            {word: "die Hand", meaning: "la mano", options: ["la mano", "el pie", "la cabeza", "el brazo"]},
+            {word: "die Stadt", meaning: "la ciudad", options: ["la ciudad", "el pueblo", "el campo", "la aldea"]},
+            {word: "der Herr", meaning: "el señor", options: ["el señor", "la señora", "el joven", "la señorita"]},
+            {word: "der Teil", meaning: "la parte", options: ["la parte", "el todo", "el pedazo", "la mitad"]},
+            {word: "das Problem", meaning: "el problema", options: ["el problema", "la solución", "la respuesta", "la pregunta"]},
+            {word: "die Welt", meaning: "el mundo", options: ["el mundo", "el universo", "el planeta", "el país"]},
+            {word: "das Recht", meaning: "el derecho", options: ["el derecho", "la obligación", "la ley", "la norma"]},
+            {word: "das Ende", meaning: "el final", options: ["el final", "el principio", "el medio", "el inicio"]},
+            {word: "die Million", meaning: "el millón", options: ["el millón", "el mil", "el cien", "el billón"]},
+            {word: "die Schule", meaning: "la escuela", options: ["la escuela", "la universidad", "el trabajo", "la casa"]},
+            {word: "die Woche", meaning: "la semana", options: ["la semana", "el mes", "el día", "el año"]},
+            {word: "die Seite", meaning: "la página/lado", options: ["la página/lado", "el frente", "la espalda", "el centro"]},
+            {word: "das Leben", meaning: "la vida", options: ["la vida", "la muerte", "el tiempo", "el momento"]},
+            {word: "die Form", meaning: "la forma", options: ["la forma", "el color", "el tamaño", "el peso"]},
+            {word: "der Weg", meaning: "el camino", options: ["el camino", "la calle", "la carretera", "el sendero"]},
+            {word: "die Zahl", meaning: "el número", options: ["el número", "la letra", "el símbolo", "la palabra"]},
+            {word: "das Unternehmen", meaning: "la empresa", options: ["la empresa", "el negocio", "la tienda", "la fábrica"]},
+            {word: "der Bereich", meaning: "el área/ámbito", options: ["el área/ámbito", "el lugar", "el espacio", "la zona"]},
+            {word: "der Euro", meaning: "el euro", options: ["el euro", "el dólar", "la libra", "el peso"]},
+            {word: "der Platz", meaning: "el lugar/plaza", options: ["el lugar/plaza", "el sitio", "el espacio", "la calle"]},
+            {word: "die Art", meaning: "el tipo/manera", options: ["el tipo/manera", "la forma", "el estilo", "el modo"]},
+            {word: "der Monat", meaning: "el mes", options: ["el mes", "la semana", "el día", "el año"]},
+            {word: "die Gesellschaft", meaning: "la sociedad", options: ["la sociedad", "el grupo", "la comunidad", "el club"]},
+            {word: "das Thema", meaning: "el tema", options: ["el tema", "el asunto", "la pregunta", "el problema"]},
+            {word: "der Grund", meaning: "la razón", options: ["la razón", "la causa", "el motivo", "el resultado"]},
+            {word: "das Auge", meaning: "el ojo", options: ["el ojo", "la oreja", "la nariz", "la boca"]},
+            {word: "das Wort", meaning: "la palabra", options: ["la palabra", "la frase", "la letra", "el texto"]},
+            {word: "das Geld", meaning: "el dinero", options: ["el dinero", "el oro", "la plata", "el billete"]},
+            {word: "die Sache", meaning: "la cosa/asunto", options: ["la cosa/asunto", "el objeto", "el tema", "el problema"]},
+            {word: "der Kopf", meaning: "la cabeza", options: ["la cabeza", "el pie", "la mano", "el brazo"]},
+            {word: "die Stunde", meaning: "la hora", options: ["la hora", "el minuto", "el segundo", "el día"]},
+            {word: "die Geschichte", meaning: "la historia", options: ["la historia", "el cuento", "la novela", "el relato"]},
+            {word: "der Freund", meaning: "el amigo", options: ["el amigo", "el enemigo", "el conocido", "el familiar"]},
+            {word: "das Gesetz", meaning: "la ley", options: ["la ley", "la norma", "la regla", "el derecho"]},
+            {word: "der Körper", meaning: "el cuerpo", options: ["el cuerpo", "la mente", "el alma", "el espíritu"]},
+            {word: "die Stelle", meaning: "el puesto/lugar", options: ["el puesto/lugar", "el trabajo", "la posición", "el sitio"]},
+            {word: "der Sinn", meaning: "el sentido", options: ["el sentido", "el significado", "la razón", "el motivo"]},
+            {word: "die Familie", meaning: "la familia", options: ["la familia", "los amigos", "los parientes", "los vecinos"]},
+            {word: "die Entwicklung", meaning: "el desarrollo", options: ["el desarrollo", "el crecimiento", "el cambio", "la mejora"]},
+            {word: "der Name", meaning: "el nombre", options: ["el nombre", "el apellido", "el título", "el apodo"]},
+            {word: "die Folge", meaning: "la consecuencia", options: ["la consecuencia", "la causa", "el resultado", "el efecto"]},
+            {word: "die Minute", meaning: "el minuto", options: ["el minuto", "la hora", "el segundo", "el momento"]},
+            {word: "die Aufgabe", meaning: "la tarea", options: ["la tarea", "el trabajo", "el ejercicio", "el problema"]},
+            {word: "der Staat", meaning: "el estado", options: ["el estado", "el país", "la nación", "el gobierno"]},
+            {word: "die Möglichkeit", meaning: "la posibilidad", options: ["la posibilidad", "la oportunidad", "la chance", "la opción"]},
+            {word: "das Buch", meaning: "el libro", options: ["el libro", "la revista", "el periódico", "el cuaderno"]},
+            {word: "die Straße", meaning: "la calle", options: ["la calle", "el camino", "la carretera", "la avenida"]},
+            {word: "das Bild", meaning: "la imagen", options: ["la imagen", "la foto", "el dibujo", "la pintura"]},
+            {word: "der Krieg", meaning: "la guerra", options: ["la guerra", "la paz", "la batalla", "el conflicto"]},
+            {word: "das Ziel", meaning: "el objetivo", options: ["el objetivo", "el propósito", "la meta", "el fin"]},
+            {word: "die Tür", meaning: "la puerta", options: ["la puerta", "la ventana", "la pared", "el techo"]},
+            {word: "die Politik", meaning: "la política", options: ["la política", "el gobierno", "la economía", "la sociedad"]},
+            {word: "das Verhältnis", meaning: "la relación", options: ["la relación", "la conexión", "el vínculo", "la unión"]},
+            {word: "das Mittel", meaning: "el medio", options: ["el medio", "el método", "la forma", "la manera"]},
+            {word: "die Gruppe", meaning: "el grupo", options: ["el grupo", "el equipo", "la banda", "el conjunto"]},
+            {word: "der Gedanke", meaning: "el pensamiento", options: ["el pensamiento", "la idea", "la opinión", "el concepto"]},
+            {word: "die Freiheit", meaning: "la libertad", options: ["la libertad", "la esclavitud", "la prisión", "el control"]},
+            {word: "die Nacht", meaning: "la noche", options: ["la noche", "el día", "la tarde", "la mañana"]},
+            {word: "das Gefühl", meaning: "el sentimiento", options: ["el sentimiento", "la emoción", "la sensación", "el pensamiento"]},
+            {word: "die Macht", meaning: "el poder", options: ["el poder", "la fuerza", "la debilidad", "la autoridad"]},
+            {word: "der Blick", meaning: "la mirada", options: ["la mirada", "la vista", "la visión", "el ojo"]},
+            {word: "die Lage", meaning: "la situación", options: ["la situación", "la posición", "el estado", "el lugar"]},
+            {word: "der Moment", meaning: "el momento", options: ["el momento", "el instante", "el tiempo", "la hora"]},
+            {word: "die Sprache", meaning: "el idioma", options: ["el idioma", "la lengua", "el dialecto", "el habla"]},
+            {word: "die Regierung", meaning: "el gobierno", options: ["el gobierno", "el estado", "la política", "el poder"]},
+            {word: "der Schritt", meaning: "el paso", options: ["el paso", "el salto", "la carrera", "el camino"]},
+            {word: "die Wohnung", meaning: "el apartamento", options: ["el apartamento", "la casa", "el piso", "la habitación"]},
+            {word: "die Universität", meaning: "la universidad", options: ["la universidad", "la escuela", "el instituto", "la academia"]},
+            {word: "der Anfang", meaning: "el principio", options: ["el principio", "el final", "el medio", "el inicio"]},
+            {word: "das Ergebnis", meaning: "el resultado", options: ["el resultado", "la causa", "el proceso", "el efecto"]},
+            {word: "der Ort", meaning: "el lugar", options: ["el lugar", "el sitio", "la posición", "el espacio"]},
+            {word: "das Interesse", meaning: "el interés", options: ["el interés", "la atención", "el aburrimiento", "la curiosidad"]},
+            {word: "das Stück", meaning: "la pieza", options: ["la pieza", "el pedazo", "la parte", "el trozo"]},
+            {word: "der Preis", meaning: "el precio", options: ["el precio", "el costo", "el valor", "la tarifa"]},
+            {word: "die Kunst", meaning: "el arte", options: ["el arte", "la ciencia", "la cultura", "la música"]},
+            {word: "der Kreis", meaning: "el círculo", options: ["el círculo", "el cuadrado", "el triángulo", "el rectángulo"]},
+            {word: "die Nähe", meaning: "la cercanía", options: ["la cercanía", "la lejanía", "la distancia", "el espacio"]},
+            {word: "das Volk", meaning: "el pueblo", options: ["el pueblo", "la nación", "la gente", "la población"]},
+            {word: "der Erfolg", meaning: "el éxito", options: ["el éxito", "el fracaso", "el logro", "la victoria"]},
+            {word: "der Artikel", meaning: "el artículo", options: ["el artículo", "el texto", "el párrafo", "la noticia"]},
+            {word: "die Mutter", meaning: "la madre", options: ["la madre", "el padre", "la hija", "el hijo"]},
+            {word: "die Erde", meaning: "la tierra", options: ["la tierra", "el cielo", "el mar", "el aire"]},
+            {word: "der Vater", meaning: "el padre", options: ["el padre", "la madre", "el hijo", "la hija"]},
+            {word: "die Sicherheit", meaning: "la seguridad", options: ["la seguridad", "el peligro", "el riesgo", "la protección"]}
+        ];
+
+        // Variables del juego
+        let currentMode = 'all';
+        let currentWords = [...verbs, ...nouns];
+        let usedWords = [];
+        let currentQuestion = null;
+        let correctAnswers = 0;
+        let totalQuestions = 0;
+        let streak = 0;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Actualizar botones
+            document.getElementById('allBtn').classList.remove('active');
+            document.getElementById('verbsBtn').classList.remove('active');
+            document.getElementById('nounsBtn').classList.remove('active');
+            
+            if (mode === 'all') {
+                currentWords = [...verbs, ...nouns];
+                document.getElementById('allBtn').classList.add('active');
+            } else if (mode === 'verbs') {
+                currentWords = [...verbs];
+                document.getElementById('verbsBtn').classList.add('active');
+            } else {
+                currentWords = [...nouns];
+                document.getElementById('nounsBtn').classList.add('active');
+            }
+            
+            restartGame();
+        }
+
+        function getRandomQuestion() {
+            // Si ya usamos todas las palabras, reiniciar
+            if (usedWords.length >= currentWords.length) {
+                usedWords = [];
+            }
+            
+            // Filtrar palabras no usadas
+            const availableWords = currentWords.filter(word => 
+                !usedWords.find(used => used.word === word.word)
+            );
+            
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            const question = availableWords[randomIndex];
+            usedWords.push(question);
+            
+            // Mezclar las opciones
+            const shuffledOptions = shuffleArray([...question.options]);
+            
+            return {
+                ...question,
+                shuffledOptions
+            };
+        }
+
+        function displayQuestion() {
+            currentQuestion = getRandomQuestion();
+            answered = false;
+            
+            // Determinar tipo de palabra
+            const isVerb = verbs.find(v => v.word === currentQuestion.word);
+            document.getElementById('wordType').textContent = isVerb ? 'VERBO' : 'SUSTANTIVO';
+            
+            // Mostrar palabra
+            document.getElementById('word').textContent = currentQuestion.word;
+            
+            // Mostrar opciones
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option, button);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Ocultar botón siguiente
+            document.getElementById('nextBtn').classList.remove('show');
+        }
+
+        function checkAnswer(selectedOption, buttonElement) {
+            if (answered) return;
+            answered = true;
+            
+            totalQuestions++;
+            
+            // Deshabilitar todas las opciones
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            if (selectedOption === currentQuestion.meaning) {
+                correctAnswers++;
+                streak++;
+                buttonElement.classList.add('correct');
+                
+                // Mostrar racha si es mayor a 2
+                if (streak > 2) {
+                    const streakElement = document.getElementById('streak');
+                    streakElement.textContent = `🔥 Racha: ${streak}`;
+                    streakElement.classList.remove('hidden');
+                }
+            } else {
+                streak = 0;
+                buttonElement.classList.add('incorrect');
+                document.getElementById('streak').classList.add('hidden');
+                
+                // Mostrar la respuesta correcta
+                options.forEach(opt => {
+                    if (opt.textContent === currentQuestion.meaning) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+            
+            updateStats();
+            
+            // Mostrar botón siguiente o finalizar juego
+            if (totalQuestions >= 20) {
+                setTimeout(showGameOver, 1500);
+            } else {
+                document.getElementById('nextBtn').classList.add('show');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('total').textContent = totalQuestions;
+            
+            const percentage = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+            document.getElementById('percentage').textContent = percentage + '%';
+            
+            // Actualizar barra de progreso
+            const progress = (totalQuestions / 20) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function nextQuestion() {
+            displayQuestion();
+        }
+
+        function showGameOver() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('gameOver').classList.add('show');
+            document.getElementById('finalScore').textContent = `${correctAnswers}/${totalQuestions}`;
+        }
+
+        function restartGame() {
+            correctAnswers = 0;
+            totalQuestions = 0;
+            streak = 0;
+            usedWords = [];
+            
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('gameOver').classList.remove('show');
+            document.getElementById('streak').classList.add('hidden');
+            
+            updateStats();
+            displayQuestion();
+        }
+
+        // Iniciar el juego
+        displayQuestion();
+    </script>
+</body>
+</html>
